@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartWater — Su Ayak İzi Hesaplayıcı</title>
+
+  <!-- Temel stil (profesyonel, temiz) -->
+  <style>
+    :root{
+      --brand-700:#0077a3;    /* suverimliliği.gov.tr esinli mavi ton */
+      --brand-500:#00a3d1;
+      --bg:#f5f7f8;
+      --card:#ffffff;
+      --muted:#666;
+      --accent:#ffb400; /* vurgu (buton / sarı) */
+      --glass: rgba(255,255,255,0.6);
+      --radius:12px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg,#f7fbfc 0%, var(--bg) 100%);
+      color:#1f2933;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* TOPBAR */
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:14px 20px;
+      background:var(--brand-700);
+      color:#fff;
+      position:sticky;
+      top:0;
+      z-index:40;
+      box-shadow:0 4px 14px rgba(0,0,0,0.08);
+    }
+    .logo{font-weight:700;text-decoration:none;color:#fff;font-size:1.15rem}
+    .menu{display:flex;gap:18px;list-style:none;margin:0;padding:0}
+    .menu a{color:#fff;text-decoration:none;font-weight:600;font-size:0.95rem}
+    .menu-toggle{display:none}
+
+    /* HERO */
+    .hero{
+      display:flex;
+      gap:28px;
+      align-items:center;
+      padding:48px 20px;
+      max-width:1200px;
+      margin: 18px auto;
+      border-radius:18px;
+      background: linear-gradient(90deg, rgba(0,118,163,0.06), rgba(0,163,209,0.03));
+      box-shadow:0 10px 30px rgba(16,24,32,0.04);
+    }
+    .hero-left{flex:1;min-width:260px}
+    .hero-right{flex:1;display:flex;justify-content:center}
+    .hero img{max-width:420px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,0.08)}
+    h1{color:var(--brand-700);margin:0 0 12px 0;font-size:1.9rem}
+    p.lead{color:var(--muted);margin:0 0 14px 0;font-size:1rem}
+    .cta{display:inline-block;margin-top:10px;padding:10px 18px;background:var(--brand-700);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;box-shadow:0 8px 18px rgba(0,118,163,0.12)}
+    .cta.secondary{background:var(--accent);color:#111}
+
+    main{max-width:1200px;margin:28px auto;padding:0 20px}
+
+    /* ABOUT */
+    .about-us{padding:32px 0}
+    .about-wrap{display:flex;gap:24px;align-items:center;background:var(--card);padding:20px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,0.04)}
+    .circular-image img{width:220px;height:220px;border-radius:50%;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.06)}
+    .about-text h2{margin-top:0;color:var(--brand-700)}
+
+    /* CALCULATOR LAYOUT */
+    .calculator{padding:28px 0}
+    .muted{color:var(--muted);font-size:0.95rem}
+    .calc-grid{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+    .form{flex:0 0 420px;background:var(--card);padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .form label{display:block;font-size:0.95rem;margin-bottom:12px;color:#333}
+    .form input[type="number"]{width:100%;padding:10px;margin-top:6px;border:1px solid #e6eef2;border-radius:8px;background:#fbfeff}
+    .form hr{margin:16px 0;border:0;border-top:1px solid #f0f3f5}
+    .form button{margin-top:6px;padding:12px 14px;background:var(--brand-500);color:#fff;border:none;border-radius:10px;cursor:pointer;width:100%;font-weight:700;box-shadow:0 8px 18px rgba(0,163,209,0.12)}
+    .form button.secondary{background:transparent;color:var(--brand-700);border:1px solid rgba(0,118,163,0.12)}
+
+    .results{flex:1;background:var(--card);padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.04);min-width:280px}
+    .results h3{margin-top:0;color:var(--brand-700)}
+    #summary{padding:8px 0;color:#1b2730}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:0.95rem}
+    th,td{border:1px solid #f0f3f5;padding:8px;text-align:left}
+    thead th{background:#fbfeff;color:var(--muted);font-weight:700}
+
+    /* SUGGESTIONS */
+    .suggestion {padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(0,118,163,0.03), rgba(0,118,163,0.01));margin-bottom:8px;font-size:0.95rem}
+
+    /* SECTION STYLES (features, cards, faq, team, contact) */
+    .features, .pricing-section, .faq-section, .team-section, .contact-section {margin-top:28px;padding:18px 0}
+    .features .grid-container {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+    .pricing-section .card-container{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+    .pricing-section .card{background:#fff3cf;padding:18px;border-radius:12px;flex:1 1 260px;max-width:360px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .pricing-section .card h2{margin-top:0}
+    .faq-container{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .faq-item{padding:12px 0;border-bottom:1px solid #f0f3f5}
+    .faq-item:last-child{border-bottom:none}
+
+    .team-section{text-align:center}
+    .profile-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}
+    .profile{width:120px;height:120px;background-size:cover;background-position:center;border-radius:50%;box-shadow:0 8px 18px rgba(0,0,0,0.06)}
+
+    .contact-section{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+    .contact-text{flex:1 1 300px}
+    .contact-map{flex:1 1 300px}
+    .contact-map iframe{width:100%;height:300px;border:0;border-radius:10px}
+
+    footer{background:#0f1720;color:#cbd5e1;padding:26px 20px;margin-top:28px;border-top:1px solid rgba(255,255,255,0.02);text-align:center}
+    .footer-links ul{list-style:none;display:flex;gap:16px;justify-content:center;padding:0;margin:0 0 8px 0}
+    .footer-links a{color:#cfefff;text-decoration:none;font-weight:600}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero{flex-direction:column;padding:28px}
+      .calc-grid{flex-direction:column}
+      .about-wrap{flex-direction:column;text-align:center}
+      .topbar .menu{display:none}
+      .menu-toggle{display:block;background:transparent;border:none;color:#fff;font-weight:700}
+    }
+
+    @media (max-width:420px){
+      h1{font-size:1.5rem}
+      .hero img{max-width:320px}
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar" aria-label="Ana menü">
+    <a class="logo" href="#">SmartWater</a>
+
+    <button class="menu-toggle" aria-expanded="false" id="menuToggle">Menu ▾</button>
+
+    <ul class="menu" id="mainMenu">
+      <li><a href="#hero">Anasayfa</a></li>
+      <li><a href="#about">Hakkımızda</a></li>
+      <li><a href="#calculator">Hesaplayıcı</a></li>
+      <li><a href="#sources">Kaynaklar</a></li>
+    </ul>
+  </nav>
+
+  <header id="hero" class="hero" role="banner">
+    <div class="hero-left">
+      <h1>Su Ayak İzinizi Öğrenin &amp; Tasarruf Planı Oluşturun</h1>
+      <p class="lead">Türkiye ortalama su kullanımı baz alınarak kişisel su ayak izinizi hesaplayın. Davranış değiştirdikçe yıllık tasarrufunuzu ve etkiyi görün.</p>
+      <a href="#calculator" class="cta">Hesaplamaya Başla</a>
+      <a href="#about" class="cta secondary" style="margin-left:10px">Daha Fazla</a>
+    </div>
+    <div class="hero-right">
+      <img src="https://via.placeholder.com/420x300?text=SmartWater+Kayseri+2050" alt="SmartWater görsel">
+    </div>
+  </header>
+
+  <main>
+
+    <!-- About -->
+    <section id="about" class="about-us" aria-labelledby="aboutTitle">
+      <div class="about-wrap">
+        <div class="circular-image">
+          <img src="https://via.placeholder.com/400x400?text=Su+Verimlili%C4%9Fi" alt="Hakkımızda">
+        </div>
+        <div class="about-text">
+          <h2 id="aboutTitle">Hakkımızda</h2>
+          <p>SmartWater, kamu verileri ve bireysel kullanıcı girdilerini birleştirerek su tüketimini azaltmayı amaçlayan bir proje fikridir. Kullanıcı davranışlarına göre öneriler ve yıllık tasarruf hesapları sunar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator -->
+    <section id="calculator" class="calculator" aria-labelledby="calcTitle">
+      <h2 id="calcTitle">Kişisel Su Ayak İzi Hesaplayıcısı</h2>
+      <p class="muted">Varsayılan değerler litre cinsindendir; istersen değerleri kendine göre değiştir.</p>
+
+      <div class="calc-grid" role="region" aria-label="Hesaplayıcı">
+        <form id="calcForm" class="form" onsubmit="return false;">
+          <label>Türkiye Ortalama Günlük Su Tüketimi (L/gün kişi)
+            <input type="number" id="turkeyAvg" value="228" min="0" />
+          </label>
+
+          <hr>
+
+          <label>Haftada kaç kez duş alıyorsunuz?
+            <input type="number" id="showersPerWeek" value="5" min="0" />
+          </label>
+          <label>Ortalama duş süresi (dakika)
+            <input type="number" id="showerMins" value="8" min="0" />
+          </label>
+          <label>Duş başına su tüketimi (L/dk)
+            <input type="number" id="showerFlow" value="7.9" step="0.1" min="0" />
+          </label>
+
+          <hr>
+
+          <label>Haftada kaç kez bulaşık makinesi kullanıyorsunuz?
+            <input type="number" id="dwPerWeek" value="4" min="0" />
+          </label>
+          <label>Bulaşık makinesi: su (L / döngü)
+            <input type="number" id="dwMachineL" value="13" min="0" />
+          </label>
+          <label>Aynı yükü elde yıkamakta kullanılan su (L)
+            <input type="number" id="dwHandL" value="100" min="0" />
+          </label>
+
+          <hr>
+
+          <label>Haftada çamaşır makinesi döngüsü
+            <input type="number" id="wmPerWeek" value="3" min="0" />
+          </label>
+          <label>Çamaşır makinesi su (L / döngü)
+            <input type="number" id="wmL" value="60" min="0" />
+          </label>
+
+          <hr>
+
+          <label>Günde tuvalet flush sayısı (kişi başı)
+            <input type="number" id="flushesPerDay" value="5" min="0" />
+          </label>
+          <label>Her flush su miktarı (L)
+            <input type="number" id="flushL" value="6" min="0" />
+          </label>
+
+          <hr>
+
+          <label>Günlük musluk açık kalma süresi (dakika)
+            <input type="number" id="tapMinsPerDay" value="10" min="0" />
+          </label>
+          <label>Musluk akış hızı (L/dk)
+            <input type="number" id="tapFlow" value="6" min="0" />
+          </label>
+
+          <button type="button" id="calcBtn">Hesapla</button>
+        </form>
+
+        <div class="results" aria-live="polite">
+          <h3>Sonuçlar</h3>
+          <div id="summary">
+            <!-- dynamic summary -->
+          </div>
+
+          <h4>Değişkenli Tasarruf Tablosu (Yıllık)</h4>
+          <table id="savingsTable" aria-describedby="calcTitle">
+            <thead>
+              <tr><th>Davranış</th><th>Tek Eylem Tasarrufu (L)</th><th>Frekans / Yıl</th><th>Yıllık Tasarruf (L)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <h4>AI-Destekli Öneriler</h4>
+          <div id="suggestions" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources (inspired by suverimliligi.gov.tr) -->
+    <section id="sources" class="features" aria-labelledby="srcTitle">
+      <h2 id="srcTitle">Kaynaklar & Rehberler</h2>
+      <p class="muted">Veri ve kılavuzlar için resmi kampanya sayfaları ve rehber dokümanları.</p>
+      <div class="grid-container">
+        <div style="background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)">
+          <h3>Resmi Rehber</h3>
+          <p class="muted">Su Verimliliği strateji belgeleri ve kılavuzlar.</p>
+          <a href="https://www.suverimliligi.gov.tr/" target="_blank" rel="noopener">Su Verimliliği (resmi)</a>
+        </div>
+        <div style="background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)">
+          <h3>Duş & Tuvalet Bilgileri</h3>
+          <p class="muted">Duş akış değerleri ve tuvalet flush önerileri.</p>
+          <a href="https://home-water-works.org/indoor-use/showers" target="_blank" rel="noopener">Showers - Home Water Works</a>
+        </div>
+        <div style="background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)">
+          <h3>Yıkama & Bulaşık</h3>
+          <p class="muted">Bulaşık ve çamaşır su kullanımı karşılaştırmaları.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing / Cards (info) -->
+    <section class="pricing-section" aria-label="Bilgi kartları">
+      <h2>Hızlı Bilgiler</h2>
+      <div class="card-container">
+        <div class="card">
+          <h2>Evde Tasarruf</h2>
+          <ul>
+            <li>Duş süresini 2 dakika azalt → büyük yıllık tasarruf</li>
+            <li>Düşük akışlı başlık kullan</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Tarımsal / Endüstri</h2>
+          <ul>
+            <li>Verimli sulama & damla sistemleri</li>
+            <li>Atıksu geri kazanımı</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Eğitim & Farkındalık</h2>
+          <ul>
+            <li>Okullarda su verimliliği eğitimleri</li>
+            <li>Yerel kampanyalar</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">SSS</h2>
+      <div class="faq-container">
+        <div class="faq-item">
+          <h3>Bu hesaplayıcı ne yapar?</h3>
+          <p>Girdiğiniz günlük/haftalık eylemlerden yıllık su tüketiminizi hesaplar ve davranış bazlı tasarruf senaryoları sunar.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Veriler nereden geliyor?</h3>
+          <p>TÜİK ve ilgili su verimliliği rehberleri temel alınmıştır; kullanıcı girdileri ile kişiselleştirilir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="team-section" aria-label="Ekip">
+      <h2>Takım</h2>
+      <h3>Proje ekibi</h3>
+      <div class="profile-grid" style="margin-top:14px">
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Elif')"></div>
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Can')"></div>
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Zeynep')"></div>
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Ahmet')"></div>
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Demo')"></div>
+        <div class="profile" style="background-image:url('https://via.placeholder.com/300?text=Kayseri')"></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact-section" aria-label="İletişim">
+      <div class="contact-text">
+        <h3>İletişim</h3>
+        <p>Bize ulaşmak için haritayı kullanabilir veya e-posta ile iletişime geçebilirsiniz. (Demo sayfası.)</p>
+      </div>
+
+      <div class="contact-map">
+        <!-- Placeholder embed (değiştirilebilir) -->
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <ul>
+        <li><a href="#about">Hakkımızda</a></li>
+        <li><a href="#calculator">Hesaplayıcı</a></li>
+        <li><a href="#contact">İletişim</a></li>
+        <li><a href="https://www.suverimliligi.gov.tr/" target="_blank" rel="noopener">Su Verimliliği</a></li>
+      </ul>
+    </div>
+    <div style="font-size:0.95rem;color:var(--muted)">&copy; 2025 SmartWater — Kayseri 2050 demo. Tüm hakları saklıdır.</div>
+  </footer>
+
+  <!-- JS: hesaplama, menü toggle, küçük UX -->
+  <script>
+    // Menü toggle (mobil)
+    const menuToggle = document.getElementById('menuToggle');
+    const mainMenu = document.getElementById('mainMenu');
+    menuToggle?.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!expanded));
+      mainMenu.style.display = expanded ? '' : 'flex';
+    });
+
+    // Yardımcı: güvenli number parse ve negatif koruma
+    function getNum(id){
+      const el = document.getElementById(id);
+      if(!el) return 0;
+      const v = Number(el.value);
+      return Number.isFinite(v) && v >= 0 ? v : 0;
+    }
+
+    function formatNumber(n){
+      return Math.round(n).toLocaleString('tr-TR');
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', ()=> {
+      // Girdiler
+      const turkeyAvg = getNum('turkeyAvg');
+
+      const showersPerWeek = getNum('showersPerWeek');
+      const showerMins = getNum('showerMins');
+      const showerFlow = getNum('showerFlow');
+
+      const dwPerWeek = getNum('dwPerWeek');
+      const dwMachineL = getNum('dwMachineL');
+      const dwHandL = getNum('dwHandL');
+
+      const wmPerWeek = getNum('wmPerWeek');
+      const wmL = getNum('wmL');
+
+      const flushesPerDay = getNum('flushesPerDay');
+      const flushL = getNum('flushL');
+
+      const tapMinsPerDay = getNum('tapMinsPerDay');
+      const tapFlow = getNum('tapFlow');
+
+      // Hesaplamalar (adım adım)
+      // 1) Duş: haftalık litre = showersPerWeek * showerMins * showerFlow
+      const showers_week_L = showersPerWeek * showerMins * showerFlow;
+      const showers_day_L = showers_week_L / 7;
+
+      // 2) Bulaşık makinesi: haftalık litre = dwPerWeek * dwMachineL
+      const dw_week_L = dwPerWeek * dwMachineL;
+      const dw_day_L = dw_week_L / 7;
+
+      // 3) Çamaşır: haftalık litre = wmPerWeek * wmL
+      const wm_week_L = wmPerWeek * wmL;
+      const wm_day_L = wm_week_L / 7;
+
+      // 4) Tuvalet: günlük litre = flushesPerDay * flushL
+      const toilet_day_L = flushesPerDay * flushL;
+
+      // 5) Musluk: günlük litre = tapMinsPerDay * tapFlow
+      const tap_day_L = tapMinsPerDay * tapFlow;
+
+      // Toplam günlük kullanım (günlük ort.)
+      const total_daily_L = showers_day_L + dw_day_L + wm_day_L + toilet_day_L + tap_day_L;
+
+      // Yıllık
+      const total_annual_L = total_daily_L * 365;
+
+      // Özet gösterimi
+      const summaryEl = document.getElementById('summary');
+      summaryEl.innerHTML = `
+        <p><strong>Günlük tahmini kullanım:</strong> ${formatNumber(total_daily_L)} L / gün</p>
+        <p><strong>Yıllık tahmini kullanım:</strong> ${formatNumber(total_annual_L)} L / yıl</p>
+        <p class="muted">Türkiye ortalaması (günlük): ${formatNumber(turkeyAvg)} L/gün kişi</p>
+      `;
+
+      // Tasarruf senaryoları (yıllık hesap)
+      // A) Duş süresini 2 dakika azalt (her duş başına 2*showerFlow L)
+      const saveA_per_shower_L = 2 * showerFlow;
+      const saveA_annual_L = saveA_per_shower_L * showersPerWeek * 52;
+
+      // B) Düşük akış başlığı ile akışı %30 azalt (sürdürerek mevcut süre)
+      const saveB_per_shower_L = showerMins * showerFlow * 0.30;
+      const saveB_annual_L = saveB_per_shower_L * showersPerWeek * 52;
+
+      // C) Bulaşık makinesi yerine elde yıkama farkından kaynaklı tasarruf:
+      // (Eğer makine yerine elde yıkıyorsanız makine kullanımı daha verimli - yıllık fark)
+      const saveC_annual_L = Math.max(0, (dwHandL - dwMachineL) * dwPerWeek * 52);
+
+      // D) Çamaşır makinesi: daha verimli model veya dolu çalıştırma ile %30 tasarruf
+      const saveD_annual_L = wmPerWeek * wmL * 52 * 0.30;
+
+      // E) Tuvalet: günde 1 flush azalt
+      const saveE_annual_L = flushL * 1 * 365;
+
+      // F) Musluk: günlük musluk süresini 5 dk azalt
+      const saveF_annual_L = 5 * tapFlow * 365;
+
+      // Tablo doldurma (sıralı göster)
+      const tbody = document.querySelector('#savingsTable tbody');
+      tbody.innerHTML = '';
+      const rows = [
+        {title: 'Duş süresini 2 dk azalt', perAction: saveA_per_shower_L, freq: `${showersPerWeek} x hafta`, annual: saveA_annual_L},
+        {title: 'Düşük akışlı duş başlığı (%30)', perAction: saveB_per_shower_L, freq: `${showersPerWeek} x hafta`, annual: saveB_annual_L},
+        {title: 'Bulaşık: elde → makine (fark)', perAction: Math.max(0, dwHandL - dwMachineL), freq: `${dwPerWeek} x hafta`, annual: saveC_annual_L},
+        {title: 'Çamaşır: verimli/dolu çalışma (%30)', perAction: wmL * 0.30, freq: `${wmPerWeek} x hafta`, annual: saveD_annual_L},
+        {title: 'Tuvalet: günde 1 flush azalt', perAction: flushL, freq: '1 x gün', annual: saveE_annual_L},
+        {title: 'Musluk: günlük 5 dk azalt', perAction: 5 * tapFlow, freq: '5 x dk/gün', annual: saveF_annual_L},
+      ];
+      rows.forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.title}</td>
+                        <td>${formatNumber(r.perAction)}</td>
+                        <td>${r.freq}</td>
+                        <td>${formatNumber(r.annual)}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // Öneriler (AI-benzeri, dinamik kısa maddeler)
+      const suggestionsEl = document.getElementById('suggestions');
+      suggestionsEl.innerHTML = '';
+      const suggestions = [
+        {title: 'Öncelik 1: Duş', text: `Duş süresini 2 dk azaltmak yılda ~${formatNumber(saveA_annual_L)} L tasarruf sağlayabilir.`},
+        {title: 'Öncelik 2: Düşük akışlı başlık', text: `Düşük akışlı duş başlığı (%30 azaltım) yılda ~${formatNumber(saveB_annual_L)} L kazandırır.`},
+        {title: 'Öncelik 3: Bulaşık makinesi verimliliği', text: `Makineyi tam doldurarak veya verimli model tercih ederek yılda ~${formatNumber(saveC_annual_L)} L kazanabilirsiniz.`},
+        {title: 'Öncelik 4: Tuvalet & Musluk', text: `Günlük 1 flush azaltmak ~${formatNumber(saveE_annual_L)} L, musluk süresini 5 dk azaltmak ~${formatNumber(saveF_annual_L)} L tasarruf sağlar.`},
+      ];
+      suggestions.forEach(s=>{
+        const div = document.createElement('div');
+        div.className = 'suggestion';
+        div.innerHTML = `<strong>${s.title}:</strong> ${s.text}`;
+        suggestionsEl.appendChild(div);
+      });
+
+      // Erişilebilirlik: odaklanmayı sonuç alanına taşı
+      document.querySelector('.results').focus?.();
+    });
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Section - Su Görseli</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      height: 100vh; /* Tüm ekran yüksekliği */
+      background-image: url('suresmi.jpeg'); /* BURAYA GÖRSELİN ADINI YAZ */
+      background-size: cover; /* Görseli ekrana yayar */
+      background-position: center; /* Ortalar */
+      display: flex;
+      align-items: center; /* Dikey ortalama */
+      justify-content: center; /* Yatay ortalama */
+    }
+
+    /* İsteğe bağlı yazı (şu an boş bırakılabilir) */
+    .hero h1 {
+      color: white;
+      font-size: 3rem;
+      background-color: rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    /* Harita bölümü */
+    .map-section {
+      padding: 2rem;
+      text-align: center;
+    }
+    .map-section h2 {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <!-- Üstüne yazı istersen buraya ekleyebilirsin -->
+  </section>
+
+  <!-- HARİTA -->
+  <section class="map-section">
+    <h2>Konumumuz</h2>
+    <iframe 
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3066.877320742482!2d35.4833!3d38.7333!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDQ0JzAwLjAiTiAzNcKwMjgnNTkuOSJF!5e0!3m2!1str!2str!4v1690814728000!5m2!1str!2str" 
+      width="100%" 
+      height="400" 
+      style="border:0;" 
+      allowfullscreen="" 
+      loading="lazy">
+    </iframe>
+  </section>
+
+</body>
+</html>
